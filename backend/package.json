@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "db-migrate":"tsx src/drizzle/migrate.ts",
+    "db-migrate":"tsx src/drizzle/migration.ts",
     "db-generate":"drizzle-kit generate"
   },
   "author": "",
