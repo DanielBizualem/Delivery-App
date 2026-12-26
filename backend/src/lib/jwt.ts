@@ -17,6 +17,13 @@ export function jwt_access_token(payload:authPayload):string{
     return jwt.sign(payload,env.jwt_access_token,options)
 }
 
+export function jwt_refresh_token(payload:authPayload):string{
+    if(!env.jwt_refresh_token){
+        throw new AppError(403,'refresh token is required!')
+    }
+    return jwt.sign(payload,env.jwt_refresh_token, {expiresIn:'7d'})
+}
+
 export function verifyAccessToken(token:string):authPayload{
     try{
         if(!env.jwt_access_token){

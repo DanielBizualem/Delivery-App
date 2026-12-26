@@ -1,0 +1,21 @@
+import crypto from 'crypto'
+import { env } from '../config/env'
+
+export const sha256 = (value:string):string=>
+    crypto.createHash("sha256").update(value).digest("hex")
+
+
+export const refreshCookie = {
+    httpOnly:true,
+    secure:env.isProduction,
+    sameSite:"lax",
+    path:"/api/auth",
+    maxAge: 7*24*60*60*1000
+}
+
+export const clearCookieOption = {
+    httpOnly: true,
+    secure: env.isProduction,
+    sameSite: "lax",
+    path: "/api/auth",
+}
