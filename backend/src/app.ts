@@ -1,8 +1,8 @@
 import express from 'express'
 import cors from 'cors'
-import { errorHandler } from './middleware/errorHandler'
-import { notFound } from './middleware/notFound'
-
+import { errorHandler } from './middleware/errorHandler.js'
+import { notFound } from './middleware/notFound.js'
+import { appRouter } from './routes/index.js'
 
 
 
@@ -10,9 +10,10 @@ export function createApp(){
 
     const app = express()
 
-    app.use(express.json)
-    app.use(express.urlencoded)
-    app.use(cors)
+    app.use(express.json())
+    app.use(express.urlencoded({extended:true}))
+    app.use(cors())
+    app.use('/api', appRouter)
     app.use(notFound)
     app.use(errorHandler)
 

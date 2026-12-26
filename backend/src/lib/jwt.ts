@@ -1,9 +1,9 @@
 import 'dotenv/config.js'
-import { env } from "../config/env";
-import { authPayload } from "../types/authPayload";
+import { env } from "../config/env.js";
+import { authPayload } from "../types/authPayload.js";
 import jwt from 'jsonwebtoken'
 import { SignOptions } from "jsonwebtoken";
-import { AppError } from '../error/AppError';
+import { AppError } from '../error/AppError.js';
 
 
 

@@ -1,11 +1,12 @@
 import crypto from 'crypto'
-import { env } from '../config/env'
+import { env } from '../config/env.js'
+import { CookieOptions } from 'express'
 
 export const sha256 = (value:string):string=>
     crypto.createHash("sha256").update(value).digest("hex")
 
 
-export const refreshCookie = {
+export const refreshCookie:CookieOptions = {
     httpOnly:true,
     secure:env.isProduction,
     sameSite:"lax",
@@ -13,7 +14,7 @@ export const refreshCookie = {
     maxAge: 7*24*60*60*1000
 }
 
-export const clearCookieOption = {
+export const clearCookieOption= {
     httpOnly: true,
     secure: env.isProduction,
     sameSite: "lax",

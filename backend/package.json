@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "db-migrate":"tsx src/drizzle/migration.ts",
-    "db-generate":"drizzle-kit generate"
+    "db-migrate": "tsx src/drizzle/migration.ts",
+    "db-generate": "drizzle-kit generate"
   },
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
@@ -25,6 +26,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
     "@types/typescript": "^0.4.29",
+    "bcrypt": "^6.0.0",
     "crypto": "^1.0.1",
     "drizzle-kit": "^0.31.11",
     "jsonwebtoken": "^9.0.3",
