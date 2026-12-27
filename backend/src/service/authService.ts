@@ -7,6 +7,8 @@ import { sha256 } from "../lib/tokenHelper.js";
 import { jwt_access_token, jwt_refresh_token } from "../lib/jwt.js";
 import { AppError } from "../error/AppError.js";
 import { createCustomer, findUserByEmail, type SafeUser } from "../repository/authRepository.js";
+import { authPayload } from "../types/authPayload.js";
+
 
 const MAX_DEVICE = 5;
 // should match the refresh token's expiry
@@ -19,9 +21,10 @@ export const publicUser = (u: SafeUser) => ({
     role: u.role,
 });
 
-export async function issueToken(res: Response, user: SafeUser) {
-    const accessToken = jwt_access_token(user);
-    const refreshToken = jwt_refresh_token(user);
+export async function issueToken(res: Response, user: authPayload) {
+    const payload: authPayload = {userId:user.userId, role:user.role}
+    const accessToken = jwt_access_token(payload);
+    const refreshToken = jwt_refresh_token(payload);
 
     await db.transaction(async (tx) => {
         await tx.insert(userSessions).values({
@@ -69,7 +72,9 @@ export async function registerUser(
     if (await findUserByEmail(normalizedEmail)) {
         throw new AppError(409, "Email already exists");
     }
-
+    if(password.length<8){
+        throw new AppError(400,'Password must be at least 8 characters')
+    }
     const passwordHash = await bcrypt.hash(password, 10);
 
     try {

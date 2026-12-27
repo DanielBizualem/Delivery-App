@@ -1,6 +1,6 @@
 import  type { Request, Response, NextFunction } from "express";
-import { AppError } from "../error/AppError";
-import { verifyAccessToken } from "../lib/jwt";
+import { AppError } from "../error/AppError.js";
+import { verifyAccessToken } from "../lib/jwt.js";
 
 export function authMiddleware(
     req:Request,

@@ -14,7 +14,7 @@ export const refreshCookie:CookieOptions = {
     maxAge: 7*24*60*60*1000
 }
 
-export const clearCookieOption= {
+export const clearCookieOption:CookieOptions= {
     httpOnly: true,
     secure: env.isProduction,
     sameSite: "lax",

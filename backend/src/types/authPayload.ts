@@ -1,5 +1,5 @@
 
 export type authPayload = {
-    email:string,
+    userId:string,
     role:string
 }
