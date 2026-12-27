@@ -91,3 +91,15 @@ export async function registerUser(
         throw err;
     }
 }
+
+export async function loginUser(res:Response, email:string, password:string){
+    if(typeof email !== "string"||typeof password !== "string" ||!email?.trim()||!password?.trim()){
+        throw new AppError(400,'Email and password are required!')
+    }
+    const user = await findUserByEmail(email.toLowerCase().trim())
+    if(!user || !(await bcrypt.compare(password, user.passwordHash))){
+        throw new AppError(401, "Invalid email or password")
+    }
+    const {accessToken, refreshToken} = await issueToken(res,user)
+    return {user:publicUser(user), accessToken, refreshToken}
+}

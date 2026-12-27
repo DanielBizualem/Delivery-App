@@ -1,5 +1,5 @@
-import type { Request, Response } from "express";
-import { issueToken, registerUser } from "../service/authService.js"; // check this path
+import type { NextFunction, Request, Response } from "express";
+import { issueToken, loginUser, registerUser } from "../service/authService.js"; // check this path
 import { refreshCookie } from "../lib/tokenHelper.js";
 
 //const REFRESH_COOKIE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -12,12 +12,22 @@ export async function register(req: Request, res: Response) {
 
     const { accessToken, refreshToken } = await issueToken(res, {
         userId: user.id,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
         role: user.role,
     });
 
     res.cookie("refreshToken", refreshToken, refreshCookie);
 
     res.status(201).json({ user, accessToken });
+}
+
+export async function login(req:Request, res:Response, next:NextFunction){
+    try{
+        const {email, password} = req.body ?? {}
+        const {user, accessToken, refreshToken} = await loginUser(res,email, password)
+
+        res.cookie("refreshToken", refreshToken, refreshCookie)
+        res.json({success:true,message:"Login successfully🎉", accessToken})
+    }catch(error){
+        next(error)
+    }
 }
