@@ -8,6 +8,7 @@ import { jwt_access_token, jwt_refresh_token, verifyRefreshToken } from "../lib/
 import { AppError } from "../error/AppError.js";
 import { createCustomer, findUserByEmail, findUserById, revokeSessionByHash, type SafeUser } from "../repository/authRepository.js";
 import { authPayload } from "../types/authPayload.js";
+import { isDeactivatedBiker } from "../repository/courierRepository.js";
 
 
 const MAX_DEVICE = 5;
@@ -100,6 +101,11 @@ export async function loginUser(res:Response, email:string, password:string){
     if(!user || !(await bcrypt.compare(password, user.passwordHash))){
         throw new AppError(401, "Invalid email or password")
     }
+
+    if (await isDeactivatedBiker(user.userId)) {
+        throw new AppError(403, "This account is deactivated");
+    }
+
     const {accessToken, refreshToken} = await issueToken(res,user)
     return {user:publicUser(user), accessToken, refreshToken}
 }
@@ -136,6 +142,10 @@ export async function refreshSession(res: Response, token: unknown) {
 
     const user = await findUserById(userId);
     if (!user) throw new AppError(401, "User not found");
+
+    if (await isDeactivatedBiker(user.userId)) {
+        throw new AppError(403, "This account is deactivated");
+    }
 
     const tokens = await issueToken(res, user);
     return { user: publicUser(user), ...tokens };

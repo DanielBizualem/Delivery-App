@@ -15,6 +15,13 @@
       "when": 1798392250905,
       "tag": "0001_slippery_trish_tilby",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798411266902,
+      "tag": "0002_light_skaar",
+      "breakpoints": true
     }
   ]
 }

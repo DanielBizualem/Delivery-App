@@ -49,6 +49,7 @@ export const bikers = pgTable('bikers', {
     profilePhoto: text('profile_photo'),
     mustChangePassword: boolean('must_change_password').notNull().default(true),
     availabilityStatus: availabilityEnum('availability_status').notNull().default('offline'),
+    isActive: boolean('is_active').notNull().default(true),
 })
 
 export const userSessions = pgTable('user_sessions', {
