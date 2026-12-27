@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, and, isNull } from "drizzle-orm";
 import { db } from "../drizzle/db.js";
-import { customers, users } from "../drizzle/schema.js";
+import { customers, userSessions, users } from "../drizzle/schema.js";
 
 export type User = typeof users.$inferSelect;
 export type SafeUser = Omit<User, "passwordHash">;
@@ -39,4 +39,13 @@ export async function createCustomer(
 
         return user;
     });
+}
+export async function revokeSessionByHash(hash: string) {
+    await db
+        .update(userSessions)
+        .set({ revokedAt: new Date(), revokedReason: "logout" })
+        .where(and(
+            eq(userSessions.refreshTokenHash, hash),
+            isNull(userSessions.revokedAt),
+        ));
 }

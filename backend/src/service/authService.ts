@@ -6,7 +6,7 @@ import { userSessions } from "../drizzle/schema.js";
 import { sha256 } from "../lib/tokenHelper.js";
 import { jwt_access_token, jwt_refresh_token, verifyRefreshToken } from "../lib/jwt.js";
 import { AppError } from "../error/AppError.js";
-import { createCustomer, findUserByEmail, findUserById, type SafeUser } from "../repository/authRepository.js";
+import { createCustomer, findUserByEmail, findUserById, revokeSessionByHash, type SafeUser } from "../repository/authRepository.js";
 import { authPayload } from "../types/authPayload.js";
 
 
@@ -139,4 +139,10 @@ export async function refreshSession(res: Response, token: unknown) {
 
     const tokens = await issueToken(res, user);
     return { user: publicUser(user), ...tokens };
+}
+
+export async function logoutUser(token:unknown){
+    if(typeof token!=='string') return
+
+    await revokeSessionByHash(sha256(token))
 }

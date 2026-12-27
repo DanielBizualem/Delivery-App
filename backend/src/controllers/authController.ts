@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import { issueToken, loginUser, refreshSession, registerUser } from "../service/authService.js"; // check this path
-import { refreshCookie } from "../lib/tokenHelper.js";
+import { issueToken, loginUser, logoutUser, refreshSession, registerUser } from "../service/authService.js"; // check this path
+import { clearCookieOption, refreshCookie } from "../lib/tokenHelper.js";
 
 //const REFRESH_COOKIE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -39,6 +39,19 @@ export async function refresh(req: Request, res: Response, next: NextFunction) {
 
         res.cookie("refreshToken", refreshToken, refreshCookie);
         res.json({ accessToken });
+    } catch (err) {
+        next(err);
+    }
+}
+
+export async function logout(req: Request, res: Response, next: NextFunction) {
+    try {
+        await logoutUser(req.cookies?.refreshToken);
+        res.clearCookie("refreshToken", clearCookieOption);
+        res.status(200).json({
+            success:true,
+            message:"Logged out successfully!"
+        });
     } catch (err) {
         next(err);
     }
