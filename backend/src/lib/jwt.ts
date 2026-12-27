@@ -34,3 +34,14 @@ export function verifyAccessToken(token:string):authPayload{
         throw new AppError(401,'Invalid access token or expired access token!')
     }
 }
+
+export function verifyRefreshToken(token: string): authPayload {
+    if (!env.jwt_refresh_token) {
+        throw new AppError(500, 'Refresh token secret is not configured!')
+    }
+    try {
+        return jwt.verify(token, env.jwt_refresh_token) as authPayload
+    } catch {
+        throw new AppError(401, 'Invalid or expired refresh token!')
+    }
+}

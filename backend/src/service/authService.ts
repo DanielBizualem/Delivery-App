@@ -4,9 +4,9 @@ import bcrypt from "bcryptjs";
 import { db } from "../drizzle/db.js";
 import { userSessions } from "../drizzle/schema.js";
 import { sha256 } from "../lib/tokenHelper.js";
-import { jwt_access_token, jwt_refresh_token } from "../lib/jwt.js";
+import { jwt_access_token, jwt_refresh_token, verifyRefreshToken } from "../lib/jwt.js";
 import { AppError } from "../error/AppError.js";
-import { createCustomer, findUserByEmail, type SafeUser } from "../repository/authRepository.js";
+import { createCustomer, findUserByEmail, findUserById, type SafeUser } from "../repository/authRepository.js";
 import { authPayload } from "../types/authPayload.js";
 
 
@@ -102,4 +102,41 @@ export async function loginUser(res:Response, email:string, password:string){
     }
     const {accessToken, refreshToken} = await issueToken(res,user)
     return {user:publicUser(user), accessToken, refreshToken}
+}
+
+export async function refreshSession(res: Response, token: unknown) {
+    if (typeof token !== "string") throw new AppError(401, "Not logged in");
+    const { userId } = verifyRefreshToken(token);
+    const hash = sha256(token);
+
+    // revoke in one query, so only one request can use this token
+    const [session] = await db
+        .update(userSessions)
+        .set({ revokedAt: new Date(), revokedReason: "rotated" })
+        .where(and(
+            eq(userSessions.refreshTokenHash, hash),
+            isNull(userSessions.revokedAt),
+            gt(userSessions.expiresAt, new Date()),
+        ))
+        .returning({ sessionId: userSessions.sessionId });
+
+    if (!session) {
+        const [old] = await db.select().from(userSessions)
+            .where(eq(userSessions.refreshTokenHash, hash));
+
+        // reused well after rotation: possible theft (10s allows for two tabs)
+        if (old?.revokedReason === "rotated" && old.revokedAt
+            && Date.now() - old.revokedAt.getTime() > 10_000) {
+            await db.update(userSessions)
+                .set({ revokedAt: new Date(), revokedReason: "reuse" })
+                .where(and(eq(userSessions.userId, userId), isNull(userSessions.revokedAt)));
+        }
+        throw new AppError(401, "Session is no longer valid");
+    }
+
+    const user = await findUserById(userId);
+    if (!user) throw new AppError(401, "User not found");
+
+    const tokens = await issueToken(res, user);
+    return { user: publicUser(user), ...tokens };
 }

@@ -3,6 +3,7 @@ import cors from 'cors'
 import { errorHandler } from './middleware/errorHandler.js'
 import { notFound } from './middleware/notFound.js'
 import { appRouter } from './routes/index.js'
+import cookieParser from 'cookie-parser'
 
 
 
@@ -13,6 +14,7 @@ export function createApp(){
     app.use(express.json())
     app.use(express.urlencoded({extended:true}))
     app.use(cors())
+    app.use(cookieParser())
     app.use('/api', appRouter)
     app.use(notFound)
     app.use(errorHandler)

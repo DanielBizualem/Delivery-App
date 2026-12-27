@@ -11,6 +11,11 @@ export async function findUserByEmail(email: string): Promise<User | null> {
     return user ?? null;
 }
 
+export async function findUserById(userId: string): Promise<User | null> {
+    const [user] = await db.select().from(users).where(eq(users.userId, userId));
+    return user ?? null;
+}
+
 export async function createCustomer(
     fullname: string,
     email: string,

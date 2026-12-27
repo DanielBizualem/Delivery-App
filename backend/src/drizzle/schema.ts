@@ -61,6 +61,7 @@ export const userSessions = pgTable('user_sessions', {
     expiresAt: timestamptz('expires_at').notNull(),
     lastUsedAt: timestamptz('last_used_at').notNull().defaultNow(),
     revokedAt: timestamptz('revoked_at'),
+    revokedReason: varchar('revoked_reason', { length: 20 }),
 }, (t) => [
     index('user_sessions_user_id_idx').on(t.userId),
 ])
