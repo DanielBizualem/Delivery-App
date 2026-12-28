@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { assignOrder, listPendingOrders, quoteOrder, verifyPayment } from "../service/orderService.js";
 import { changeCourierStatus, registerCourier } from "../service/courierService.js";
+import { getAnalytics } from "../service/analyticsService.js";
 
 const adminRoute = Router();
 adminRoute.use(authMiddleware);
@@ -28,6 +29,10 @@ adminRoute.post("/courier", async (req, res) => {
 
 adminRoute.patch("/bikers/:id/status", async (req, res) => {
     res.json(await changeCourierStatus(res.locals.user.userId, req.params.id, req.body?.isActive));
+});
+
+adminRoute.get("/analytics", async (req, res) => {
+    res.json(await getAnalytics(res.locals.user.userId, req.query.range));
 });
 
 export default adminRoute;

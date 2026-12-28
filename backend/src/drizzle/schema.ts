@@ -20,6 +20,7 @@ export const users = pgTable('users', {
     phoneNumber: varchar('phone_number', { length: 20 }).notNull().unique(),
     passwordHash: text('password_hash').notNull(),
     role: userRoleEnum('role').notNull().default('customer'),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
 })
 
 export const systemAdmins = pgTable('system_admins', {
