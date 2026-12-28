@@ -1,4 +1,4 @@
-import { and, desc, eq, notInArray } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, gte, inArray, notInArray, or } from "drizzle-orm";
 import { db } from "../drizzle/db.js";
 import { bikers, customers, orders, payments, pricingSettings, systemAdmins } from "../drizzle/schema.js";
 import { AppError } from "../error/AppError.js";
@@ -26,12 +26,25 @@ export async function insertOrder(data: typeof orders.$inferInsert) {
     return order;
 }
 
-export const findOrders = (customerId: string) =>
-    db.select().from(orders).where(eq(orders.customerId, customerId))
+export const findOrders = (customerId: string, start: Date) =>
+    db.select({ ...getTableColumns(orders), paymentStatus: payments.paymentStatus })
+        .from(orders)
+        .leftJoin(payments, eq(payments.orderId, orders.orderId))
+        .where(and(
+            eq(orders.customerId, customerId),
+            // unfinished orders always show, however old
+            or(
+                gte(orders.createdAt, start),
+                inArray(orders.orderStatus, ["pending", "assigned", "picked_up"]),
+            ),
+        ))
         .orderBy(desc(orders.createdAt));
 
 export async function findOrder(orderId: string, customerId: string) {
-    const [order] = await db.select().from(orders)
+    const [order] = await db
+        .select({ ...getTableColumns(orders), paymentStatus: payments.paymentStatus })
+        .from(orders)
+        .leftJoin(payments, eq(payments.orderId, orders.orderId))
         .where(and(eq(orders.orderId, orderId), eq(orders.customerId, customerId)));
     return order;
 }

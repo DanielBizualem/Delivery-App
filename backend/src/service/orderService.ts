@@ -1,5 +1,6 @@
 import { AppError } from "../error/AppError.js";
 import * as repo from "../repository/orderRepository.js";
+import { v2 as cloudinary } from "cloudinary";
 
 const TEXT = ["recipientFullname", "contactPhone", "pickupAddress", "dropoffAddress", "itemDescription"];
 
@@ -107,3 +108,34 @@ export async function getPricing(userId: string) {
     return (await repo.findActivePricing()) ?? null;
 }
 
+
+export async function uploadReceipt(userId: string, orderId: string, file?: Express.Multer.File) {
+    if (!file) throw new AppError(400, "A receipt image is required");
+
+    // check ownership before uploading
+    const order = await repo.findOrder(orderId, await getCustomerId(userId));
+    if (!order) throw new AppError(404, "Order not found");
+
+    const data = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
+    const { secure_url } = await cloudinary.uploader.upload(data, {
+        folder: "receipts",
+        resource_type: "image",
+    });
+    return payOrder(userId, orderId, secure_url);
+}
+
+export async function orderHistory(userId: string, range: unknown = "30d") {
+    const days: Record<string, number> = { "7d": 7, "30d": 30, "90d": 90 };
+    if (typeof range !== "string" || !["7d", "30d", "90d", "year"].includes(range)) {
+        throw new AppError(400, "range must be 7d, 30d, 90d or year");
+    }
+
+    const offset = 3 * 60 * 60 * 1000; // Ethiopia, UTC+3
+    const now = new Date(Date.now() + offset);
+    const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const first = range === "year"
+        ? Date.UTC(now.getUTCFullYear(), 0, 1)
+        : today - (days[range]! - 1) * 24 * 60 * 60 * 1000;
+
+    return repo.findOrders(await getCustomerId(userId), new Date(first - offset));
+}
