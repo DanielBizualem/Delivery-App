@@ -1,10 +1,20 @@
-"use client"
+"use client";
+
 import { useEffect, useState } from "react";
+import { FaFacebookF, FaInstagram, FaTelegram, FaTiktok } from "react-icons/fa6";
 
 // Change these to your own details
 const BRAND = "Your Delivery";
 const PHONE = "+251 900 000 000";
 const EMAIL = "hello@example.com";
+
+// Replace with your own page links
+const SOCIALS = [
+  { name: "Facebook", url: "https://facebook.com/", Icon: FaFacebookF },
+  { name: "Telegram", url: "https://t.me/", Icon: FaTelegram },
+  { name: "Instagram", url: "https://instagram.com/", Icon: FaInstagram },
+  { name: "TikTok", url: "https://tiktok.com/", Icon: FaTiktok },
+];
 
 const steps = [
   ["Request a pickup", "Enter the pickup and drop-off addresses, the recipient and what you’re sending."],
@@ -63,6 +73,9 @@ html{scroll-behavior:smooth}
 .cta .btn{margin-top:26px}
 .foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;padding-top:56px;padding-bottom:32px}
 .foot a,.foot p{display:block;opacity:.85;margin-top:8px}
+.socials{display:flex;gap:10px;margin-top:18px}
+.lp .foot .socials a{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;border:1px solid #f5ecd255;border-radius:50%;opacity:1}
+.lp .foot .socials a:hover{background:var(--cream);color:var(--green)}
 .copy{border-top:1px solid #f5ecd233;padding-top:20px;padding-bottom:24px;font-size:.9rem}
 @media(max-width:860px){
   .burger{display:block}
@@ -111,15 +124,38 @@ function TrackArt() {
   );
 }
 
+function FaqArt() {
+  return (
+    <svg viewBox="0 0 360 300" role="img" aria-label="Customer questions about price and payment, answered on a phone"
+      style={{ display: "block", width: "100%", maxWidth: 340, marginTop: 28 }}>
+      {/* phone */}
+      <rect x="110" y="30" width="140" height="250" rx="22" fill="#143d2b" />
+      <rect x="120" y="50" width="120" height="208" rx="8" fill="#f8f8f4" />
+      <rect x="160" y="38" width="40" height="5" rx="2.5" fill="#f5ecd2" />
+      {/* parcel and price on screen */}
+      <path d="M180 78l36 17-36 17-36-17Z" fill="#ecd29a" />
+      <path d="M144 95l36 17v42l-36-17Z" fill="#d9b56a" />
+      <path d="M216 95l-36 17v42l36-17Z" fill="#b99249" />
+      <rect x="138" y="178" width="84" height="10" rx="5" fill="#c7cbc0" />
+      <rect x="150" y="196" width="60" height="10" rx="5" fill="#c7cbc0" />
+      <rect x="138" y="222" width="84" height="22" rx="6" fill="#143d2b" />
+      <path d="M170 233l7 6 13-12" stroke="#f5ecd2" strokeWidth="4" fill="none" strokeLinecap="round" />
+      {/* question bubble */}
+      <path d="M20 70h92v62H58l-22 18v-18H20Z" fill="#f5ecd2" stroke="#143d2b" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M55 90q0-10 11-10t11 9q0 7-11 11v6" stroke="#143d2b" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <circle cx="66" cy="119" r="3.5" fill="#143d2b" />
+      {/* answer bubble */}
+      <path d="M250 160h92v62h-18v18l-22-18h-52Z" fill="#2f7251" />
+      <path d="M278 190l13 12 25-25" stroke="#f5ecd2" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function LandingPage() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const [year, setYear] = useState<number>();
-
-    useEffect(() => {
-        setYear(new Date().getFullYear());
-    }, []);
-
+  useEffect(() => setYear(new Date().getFullYear()), []);
   return (
     <div className="lp">
       <style>{css}</style>
@@ -145,7 +181,7 @@ export default function LandingPage() {
           <div>
             <h1>Send it across town without leaving your door.</h1>
             <p>Tell us where to collect and where to deliver. A rider takes it from there, and you can follow each step.</p>
-            <a className="btn solid" href="/register">Order a delivery</a>
+            <a className="btn solid" href="/register">Send a parcel</a>
           </div>
           <RiderArt />
         </section>
@@ -172,7 +208,10 @@ export default function LandingPage() {
         </section>
 
         <section id="faq" className="wrap sec faq">
-          <h2>Common questions</h2>
+          <div>
+            <h2>Common questions</h2>
+            <FaqArt />
+          </div>
           <div>
             {faqs.map(([q, a]) => (
               <details key={q}><summary>{q}</summary><p>{a}</p></details>
@@ -188,7 +227,12 @@ export default function LandingPage() {
 
       <footer className="band">
         <div className="wrap foot">
-          <div><h3>{BRAND}</h3><p>Parcel pickup and delivery by motorbike riders.</p></div>
+          <div><h3>{BRAND}</h3><p>Parcel pickup and delivery by motorbike riders.</p>
+            <div className="socials">
+              {SOCIALS.map(({ name, url, Icon }) => (
+                <a key={name} href={url} aria-label={name} target="_blank" rel="noreferrer"><Icon aria-hidden="true" /></a>
+              ))}
+            </div></div>
           <div><h3>Company</h3><a href="#how">How it works</a><a href="#service">Our service</a><a href="#faq">Questions</a></div>
           <div><h3>Contact</h3><a href={`tel:${PHONE.replace(/\s/g, "")}`}>{PHONE}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div>
         </div>
