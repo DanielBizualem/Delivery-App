@@ -74,6 +74,7 @@ export const pricingSettings = pgTable('pricing_settings', {
         .references(() => systemAdmins.adminId),
     pricePerKm: numeric('price_per_km', { precision: 10, scale: 2 }).notNull(),
     isActive: boolean('is_active').notNull().default(false),
+    pricePerKg: numeric('price_per_kg', { precision: 10, scale: 2 }).notNull().default('0'),
     updatedAt: timestamptz('updated_at').notNull().defaultNow().$onUpdate(() => new Date()),
 }, (t) => [
     // only one pricing setting can be active at a time

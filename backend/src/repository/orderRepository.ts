@@ -42,7 +42,7 @@ export const findPendingOrders = () =>
 
 export const setQuote = (
     orderId: string,
-    data: { adminId: string; distanceKm: string; deliveryFee: string },
+    data: { adminId: string; weightKg: string; distanceKm: string; deliveryFee: string },
 ) =>
     db.update(orders).set(data)
         .where(and(
@@ -60,6 +60,21 @@ export const submitPayment = (orderId: string, amount: string, receiptUrl: strin
             setWhere: eq(payments.paymentStatus, "rejected"),
         })
         .returning();
+    
+export const savePricing = (data: { adminId: string; pricePerKm: string; pricePerKg: string }) =>
+        db.transaction(async (tx) => {
+            await tx.update(pricingSettings).set({ isActive: false })
+                .where(eq(pricingSettings.isActive, true));
+            const [pricing] = await tx.insert(pricingSettings)
+                .values({ ...data, isActive: true })
+                .returning();
+            return pricing;
+        });
+        
+export async function findOrderById(orderId: string) {
+    const [order] = await db.select().from(orders).where(eq(orders.orderId, orderId));
+    return order;
+}
 
 export const reviewPayment = (orderId: string, approved: boolean) =>
     db.transaction(async (tx) => {
@@ -90,3 +105,4 @@ export const assignBiker = (orderId: string, bikerId: string) =>
         if (!order) throw new AppError(409, "Order is not paid or not pending");
         return order;
     });
+

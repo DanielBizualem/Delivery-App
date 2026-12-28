@@ -1,0 +1,1 @@
+ALTER TABLE "pricing_settings" ADD COLUMN "price_per_kg" numeric(10, 2) DEFAULT '0' NOT NULL;

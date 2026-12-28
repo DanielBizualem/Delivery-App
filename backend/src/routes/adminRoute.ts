@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middleware/authMiddleware.js";
-import { assignOrder, listPendingOrders, quoteOrder, verifyPayment } from "../service/orderService.js";
+import { assignOrder, getPricing, listPendingOrders, quoteOrder, updatePricing, verifyPayment } from "../service/orderService.js";
 import { changeCourierStatus, registerCourier } from "../service/courierService.js";
 import { getAnalytics } from "../service/analyticsService.js";
 
@@ -34,5 +34,16 @@ adminRoute.patch("/bikers/:id/status", async (req, res) => {
 adminRoute.get("/analytics", async (req, res) => {
     res.json(await getAnalytics(res.locals.user.userId, req.query.range));
 });
+
+adminRoute.get("/pricing", async (_req, res) => {
+    res.json(await getPricing(res.locals.user.userId));
+});
+
+adminRoute.put("/pricing", async (req, res) => {
+    const { pricePerKm, pricePerKg } = req.body ?? {};
+    res.json(await updatePricing(res.locals.user.userId, pricePerKm, pricePerKg));
+});
+
+
 
 export default adminRoute;

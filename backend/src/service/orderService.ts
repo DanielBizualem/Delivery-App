@@ -38,20 +38,30 @@ export async function listPendingOrders(userId: string) {
     return repo.findPendingOrders();
 }
 
-export async function quoteOrder(userId: string, orderId: string, km: unknown) {
+export async function quoteOrder(userId: string, orderId: string, km: unknown, kg?: unknown) {
     const adminId = await requireAdmin(userId);
-    if (typeof km !== "number" || !(km > 0 && km < 10000)) throw new AppError(400, "Invalid distance");
+    const order = await repo.findOrderById(orderId);
+    if (!order) throw new AppError(404, "Order not found");
+
+    // the admin can correct the customer's weight
+    const weight = kg ?? (order.weightKg === null ? undefined : Number(order.weightKg));
+    if (typeof km !== "number" || !(km > 0 && km < 10000)
+        || typeof weight !== "number" || !(weight > 0 && weight < 10000)) {
+        throw new AppError(400, "Valid distance and weight are required");
+    }
 
     const pricing = await repo.findActivePricing();
     if (!pricing) throw new AppError(500, "Pricing is not configured");
 
-    const [order] = await repo.setQuote(orderId, {
+    const fee = km * Number(pricing.pricePerKm) + weight * Number(pricing.pricePerKg);
+    const [quoted] = await repo.setQuote(orderId, {
         adminId,
+        weightKg: weight.toFixed(2),
         distanceKm: km.toFixed(2),
-        deliveryFee: (km * Number(pricing.pricePerKm)).toFixed(2),
+        deliveryFee: fee.toFixed(2),
     });
-    if (!order) throw new AppError(409, "This order can't be priced");
-    return order;
+    if (!quoted) throw new AppError(409, "This order can't be priced");
+    return quoted;
 }
 
 export async function payOrder(userId: string, orderId: string, receiptUrl: unknown) {
@@ -82,3 +92,18 @@ export async function assignOrder(userId: string, orderId: string, bikerId: unkn
     if (typeof bikerId !== "string") throw new AppError(400, "bikerId is required");
     return repo.assignBiker(orderId, bikerId);
 }
+
+export async function updatePricing(userId: string, perKm: unknown, perKg: unknown) {
+    const adminId = await requireAdmin(userId);
+    if (typeof perKm !== "number" || !(perKm > 0 && perKm < 100000)
+        || typeof perKg !== "number" || !(perKg >= 0 && perKg < 100000)) {
+        throw new AppError(400, "Invalid prices");
+    }
+    return repo.savePricing({ adminId, pricePerKm: perKm.toFixed(2), pricePerKg: perKg.toFixed(2) });
+}
+
+export async function getPricing(userId: string) {
+    await requireAdmin(userId);
+    return (await repo.findActivePricing()) ?? null;
+}
+
