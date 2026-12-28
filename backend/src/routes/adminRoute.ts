@@ -3,6 +3,7 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 import { assignOrder, getPricing, listPendingOrders, quoteOrder, updatePricing, verifyPayment } from "../service/orderService.js";
 import { changeCourierStatus, registerCourier } from "../service/courierService.js";
 import { getAnalytics } from "../service/analyticsService.js";
+import { ongoingOrders } from "../service/deliveryService.js";
 
 const adminRoute = Router();
 adminRoute.use(authMiddleware);
@@ -43,7 +44,9 @@ adminRoute.put("/pricing", async (req, res) => {
     const { pricePerKm, pricePerKg } = req.body ?? {};
     res.json(await updatePricing(res.locals.user.userId, pricePerKm, pricePerKg));
 });
-
+adminRoute.get("/orders/active", async (_req, res) => {
+    res.json(await ongoingOrders(res.locals.user.userId));
+});
 
 
 export default adminRoute;

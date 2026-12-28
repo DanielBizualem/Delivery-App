@@ -100,6 +100,8 @@ export const orders = pgTable('orders', {
     deliveryFee: numeric('delivery_fee', { precision: 10, scale: 2 }),
     orderStatus: orderStatusEnum('order_status').notNull().default('pending'),
     isVerified: boolean('is_verified').notNull().default(false),
+    acceptedAt: timestamptz('accepted_at'),
+    deliveredAt: timestamptz('delivered_at'),
     createdAt: timestamptz('created_at').notNull().defaultNow(),
 }, (t) => [
     index('orders_customer_id_idx').on(t.customerId),

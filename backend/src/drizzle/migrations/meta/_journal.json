@@ -36,6 +36,13 @@
       "when": 1798443208006,
       "tag": "0004_clear_spyke",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798444134794,
+      "tag": "0005_overconfident_the_watchers",
+      "breakpoints": true
     }
   ]
 }
