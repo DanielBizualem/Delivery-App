@@ -26,7 +26,7 @@ export async function login(req:Request, res:Response, next:NextFunction){
         const {user, accessToken, refreshToken} = await loginUser(res,email, password)
 
         res.cookie("refreshToken", refreshToken, refreshCookie)
-        res.json({success:true,message:"Login successfully🎉", accessToken})
+        res.json({success:true,message:"Login successfully🎉",user, accessToken})
     }catch(error){
         next(error)
     }

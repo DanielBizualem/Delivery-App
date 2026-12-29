@@ -22,7 +22,7 @@ export default function SendPage() {
       e.preventDefault();
       if (stage < 2) return setStage(stage + 1);
       addOrder({ from: data.from, drop: data.drop, to: data.to, item: data.item });
-      router.push("/dashboard");
+      router.push("/users");
     }}>
       <p className="text-slate-500">Step {stage + 1} of 3</p>
       <div className="my-2 flex gap-1.5">

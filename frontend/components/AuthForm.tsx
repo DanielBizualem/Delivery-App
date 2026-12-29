@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import summeryApi from "../common/summeryApi.js";
+import Axios, { setAccessToken } from "../utils/Axios.js";
 
 const STAGES = [
   ["Pickup", "A rider collects your order from your address."],
@@ -41,6 +44,8 @@ const css = `
 .au .google{border:1px solid var(--line);background:#fff;color:#1c2620}
 .au .or{text-align:center;font-size:.76rem;color:#5c685f}
 .au .foot{text-align:center}
+.au .error{color:#b23a2b;font-size:.8rem}
+.au .primary:disabled{opacity:.6;cursor:wait}
 .au button:focus-visible,.au a:focus-visible{outline:3px solid #c59a3d;outline-offset:2px}
 @media(max-width:820px){.au{grid-template-columns:1fr}.au .side{display:none}.au .back{color:var(--green)}.au .main{padding-top:56px}}
 @media(min-width:821px){
@@ -125,10 +130,31 @@ export default function AuthForm({ mode }: { mode: "login" | "register" | "forgo
   const title = { login: "Welcome back", register: "Create your account", forgot: "Reset your password" }[mode];
   const action = { login: "Log in", register: "Sign up", forgot: "Send reset link" }[mode];
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (signup && password !== confirm) return;
-    // TODO: connect to your API here
+    setError("");
+    if (mode === "forgot") return setError("Password reset isn’t available yet.");
+    if (signup && password !== confirm) return setError("Passwords don’t match.");
+
+    const body = Object.fromEntries(new FormData(e.currentTarget));
+    delete body.confirmPassword;
+    setBusy(true);
+    try {
+      const { data } = await Axios.post(summeryApi[mode].url, body);
+      if (signup) return router.push("/login");
+
+      setAccessToken(data.accessToken);
+      const home: Record<string, string> = { admin: "/admin", biker: "/rider" };
+      router.push(home[data.user.role] ?? "/users");
+    } catch (err: any) {
+      setError(err.response?.data?.message ?? "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function handleGoogle() {
@@ -183,7 +209,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" | "forgo
               </div>
             </>
           )}
-          <button type="submit" className="primary">{action}</button>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button type="submit" className="primary" disabled={busy}>{busy ? "Please wait…" : action}</button>
           {mode !== "forgot" && (
             <>
               <p className="or">or</p>

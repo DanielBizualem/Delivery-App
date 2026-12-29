@@ -4,8 +4,17 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { FaBox, FaRegBell, FaRegUser } from "react-icons/fa6";
 import { STEPS, useCustomer } from "./store";
+import { logout } from "../../utils/logout.js";
 
 const ago = (d: number) => (d === 0 ? "Today" : d === 1 ? "1 day ago" : `${d} days ago`);
+
+async function handleLogout() {
+  try {
+    await logout();
+  } catch {
+    alert("Couldn’t log out. Please try again.");
+  }
+}
 
 export default function Header({ children }: { children?: ReactNode }) {
   const { orders } = useCustomer();
@@ -20,7 +29,7 @@ export default function Header({ children }: { children?: ReactNode }) {
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-slate-200 bg-white px-4"
       onKeyDown={(e) => e.key === "Escape" && setOpen(undefined)}>
-      <Link href="/dashboard" className="text-base font-extrabold text-[#143d2b]">Your Delivery</Link>
+      <Link href="/users" className="text-base font-extrabold text-[#143d2b]">Your Delivery</Link>
       <div className="mx-auto">{children}</div>
       <button className={icon} aria-label={`Notifications (${unread} unread)`} aria-expanded={open === "alerts"} onClick={() => toggle("alerts")}>
         <FaRegBell />
@@ -34,7 +43,7 @@ export default function Header({ children }: { children?: ReactNode }) {
           <div className="max-h-[70vh] overflow-y-auto">
             {alerts.length === 0 && <p className="px-4 py-8 text-center text-slate-500">Nothing new yet</p>}
             {alerts.map((a) => (
-              <Link key={a.key} href="/dashboard/orders" className="flex items-start gap-3 px-3 py-3 hover:bg-slate-100"
+              <Link key={a.key} href="/users/orders" className="flex items-start gap-3 px-3 py-3 hover:bg-slate-100"
                 onClick={() => { setRead((r) => [...r, a.key]); setOpen(undefined); }}>
                 <span className={`mt-4 size-1.5 shrink-0 rounded-full ${read.includes(a.key) ? "" : "bg-blue-600"}`} />
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#143d2b] text-[#f5ecd2]"><FaBox /></span>
@@ -51,7 +60,7 @@ export default function Header({ children }: { children?: ReactNode }) {
         <div className={`${panel} w-48 py-1`}>
           {/* TODO: connect profile and logout */}
           <button className="block w-full px-4 py-2 text-left hover:bg-slate-50" onClick={() => setOpen(undefined)}>My profile</button>
-          <button className="block w-full px-4 py-2 text-left text-red-600 hover:bg-slate-50" onClick={() => setOpen(undefined)}>Log out</button>
+          <button className="block w-full px-4 py-2 text-left text-red-600 hover:bg-slate-50" onClick={handleLogout}>Log out</button>
         </div>
       )}
     </header>
