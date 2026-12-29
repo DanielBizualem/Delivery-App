@@ -2,18 +2,36 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FaArrowRightFromBracket, FaRegBell, FaRegUser } from "react-icons/fa6";
+import { FaArrowRightFromBracket, FaBox, FaReceipt, FaRegBell, FaRegUser } from "react-icons/fa6";
 import { useAdmin } from "./store";
+
+// with real data: minutes = (Date.now() - new Date(createdAt).getTime()) / 60000
+function timeAgo(minutes = 0) {
+  if (minutes < 1) return "Just now";
+  const [value, unit] = minutes < 60 ? [minutes, "minute"]
+    : minutes < 1440 ? [minutes / 60, "hour"]
+    : [minutes / 1440, "day"];
+  const n = Math.floor(value);
+  return `${n} ${unit}${n === 1 ? "" : "s"} ago`;
+}
 
 export default function Header() {
   const { orders } = useAdmin();
   const [open, setOpen] = useState<"alerts" | "profile">();
   const close = () => setOpen(undefined);
 
-  const alerts = [
-    ...orders.filter((o) => !o.fee).map((o) => `Order #${o.id} needs a price`),
-    ...orders.filter((o) => o.payment === "pending").map((o) => `Check payment for order #${o.id}`),
-  ];
+  const [read, setRead] = useState<string[]>([]);
+  const alerts = orders
+    .filter((o) => !o.fee || o.payment === "pending")
+    .map((o) => ({
+      id: `${o.id}-${o.fee ? "payment" : "price"}`,
+      title: o.fee ? `Payment receipt for order #${o.id}` : `New order #${o.id} needs a price`,
+      detail: o.fee ? `${o.to} · ${o.fee} ETB to verify` : `${o.to} · ${o.kg} kg`,
+      Icon: o.fee ? FaReceipt : FaBox,
+      minutes: o.minutesAgo ?? 0,
+    }))
+    .sort((a, b) => a.minutes - b.minutes);
+  const unread = alerts.filter((a) => !read.includes(a.id)).length;
 
   const icon = "relative flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
   const panel = "absolute right-4 top-12 z-10 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl";
@@ -22,11 +40,11 @@ export default function Header() {
   return (
     <header className="relative flex h-14 shrink-0 items-center justify-end gap-2 border-b border-slate-200 bg-white px-4 md:px-6"
       onKeyDown={(e) => e.key === "Escape" && close()}>
-      <button className={icon} aria-label={`Notifications (${alerts.length})`} aria-expanded={open === "alerts"}
+      <button className={icon} aria-label={`Notifications (${unread} unread)`} aria-expanded={open === "alerts"}
         onClick={() => setOpen(open === "alerts" ? undefined : "alerts")}>
         <FaRegBell />
-        {alerts.length > 0 && (
-          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{alerts.length}</span>
+        {unread > 0 && (
+          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unread}</span>
         )}
       </button>
       <button className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#143d2b] text-xs font-bold text-[#f5ecd2]"
@@ -35,14 +53,29 @@ export default function Header() {
       </button>
 
       {open === "alerts" && (
-        <div className={panel}>
-          <p className="border-b border-slate-100 px-4 py-3 font-semibold text-slate-900">Notifications</p>
-          {alerts.length === 0 && <p className="px-4 py-6 text-center text-slate-500">You’re all caught up</p>}
-          {alerts.map((text) => (
-            <Link key={text} href="/admin/orders" className={row} onClick={close}>
-              <span className="size-2 shrink-0 rounded-full bg-[#143d2b]" />{text}
-            </Link>
-          ))}
+        <div className="absolute right-2 top-12 z-10 w-[min(26rem,calc(100vw-5rem))] overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-slate-200">
+          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+            <p className="text-base font-semibold text-slate-900">Notifications</p>
+            <button className="cursor-pointer text-xs font-semibold text-[#143d2b] hover:underline disabled:opacity-40"
+              disabled={unread === 0} onClick={() => setRead(alerts.map((a) => a.id))}>
+              Mark all as read
+            </button>
+          </div>
+          <div className="max-h-[70vh] overflow-y-auto py-1">
+            {alerts.length === 0 && <p className="px-4 py-10 text-center text-slate-500">You’re all caught up</p>}
+            {alerts.map(({ id, title, detail, Icon, minutes }) => (
+              <Link key={id} href="/admin/orders" className="flex items-start gap-3 py-3 pl-2 pr-4 hover:bg-slate-100"
+                onClick={() => { setRead((r) => [...r, id]); close(); }}>
+                <span className={`mt-4 size-1.5 shrink-0 rounded-full ${read.includes(id) ? "" : "bg-blue-600"}`} />
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#143d2b] text-[#f5ecd2]"><Icon /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 font-medium leading-snug text-slate-900">{title}</span>
+                  <span className="block truncate text-xs text-slate-600">{detail}</span>
+                  <span className="mt-1 block text-xs text-slate-400">{timeAgo(minutes)}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       )}
       {open === "profile" && (

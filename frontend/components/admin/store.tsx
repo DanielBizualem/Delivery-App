@@ -4,13 +4,13 @@ import { createContext, useContext, useState, type FormEvent, type ReactNode } f
 
 // ---- Sample data. Replace with API calls when you integrate. ----
 export type Order = { id: string; to: string; from: string; drop: string; kg: number; status: string;
-  fee?: number; payment?: "pending" | "paid" | "rejected"; receiptUrl?: string; biker?: string };
+  fee?: number; payment?: "pending" | "paid" | "rejected"; receiptUrl?: string; biker?: string; minutesAgo?: number };
 export type Biker = { id: string; name: string; phone: string; status: string; active: boolean; orders: number };
 
 export const ORDERS: Order[] = [
-  { id: "1001", to: "Recipient A", from: "Pickup address 1", drop: "Drop-off address 1", kg: 2, status: "pending" },
-  { id: "1002", to: "Recipient B", from: "Pickup address 2", drop: "Drop-off address 2", kg: 3, status: "pending", fee: 135, payment: "pending" },
-  { id: "1003", to: "Recipient C", from: "Pickup address 3", drop: "Drop-off address 3", kg: 1, status: "pending", fee: 85, payment: "paid" },
+  { id: "1001", minutesAgo: 5, to: "Recipient A", from: "Pickup address 1", drop: "Drop-off address 1", kg: 2, status: "pending" },
+  { id: "1002", minutesAgo: 180, to: "Recipient B", from: "Pickup address 2", drop: "Drop-off address 2", kg: 3, status: "pending", fee: 135, payment: "pending" },
+  { id: "1003", minutesAgo: 2900, to: "Recipient C", from: "Pickup address 3", drop: "Drop-off address 3", kg: 1, status: "pending", fee: 85, payment: "paid" },
 ];
 export const BIKERS: Biker[] = [
   { id: "b1", name: "Biker One", phone: "0900000001", status: "available", active: true, orders: 12 },
