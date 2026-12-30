@@ -137,7 +137,16 @@ export default function AuthForm({ mode }: { mode: "login" | "register" | "forgo
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    if (mode === "forgot") return setError("Password reset isn’t available yet.");
+    if (mode === "forgot") {
+      const email = new FormData(e.currentTarget).get("email");
+      try {
+        const { data } = await Axios.post(summeryApi.forgotPassword.url, { email });
+        alert(data.message);
+      } catch {
+        setError("Couldn’t send the link. Please try again later.");
+      }
+      return;
+    }
     if (signup && password !== confirm) return setError("Passwords don’t match.");
 
     const body = Object.fromEntries(new FormData(e.currentTarget));

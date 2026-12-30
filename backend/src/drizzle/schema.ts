@@ -118,3 +118,11 @@ export const payments = pgTable('payments', {
     paymentStatus: paymentStatusEnum('payment_status').notNull().default('pending'),
     paidAt: timestamptz('paid_at'),
 })
+
+export const passwordResets = pgTable('password_resets', {
+    resetId: uuid('reset_id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.userId, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiresAt: timestamptz('expires_at').notNull(),
+    usedAt: timestamptz('used_at'),
+})

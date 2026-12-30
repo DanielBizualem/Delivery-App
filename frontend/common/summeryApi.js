@@ -18,6 +18,14 @@ export const summeryApi = {
         url:"/api/auth/logout",
         method:"POST"
     },
+    forgotPassword:{
+        url:"/api/auth/forgot-password", 
+        method:"POST" 
+    },
+    resetPassword:{
+        url:"/api/auth/reset-password", 
+        method:"POST" 
+    },
 
     //user related api's
 
