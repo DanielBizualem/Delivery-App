@@ -16,13 +16,33 @@ export default function SendPage() {
   const [stage, setStage] = useState(0);
   const [data, setData] = useState<Record<string, string>>({});
   const { title, fields } = STAGES[stage];
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function placeOrder() {
+    setBusy(true);
+    setError("");
+    try {
+      await addOrder({
+        pickupAddress: data.from,
+        dropoffAddress: data.drop,
+        recipientFullname: data.to,
+        contactPhone: data.phone,
+        itemDescription: data.item,
+        weightKg: data.kg ? Number(data.kg) : undefined,
+      });
+      router.push("/users");
+    } catch (err: any) {
+      setError(err.response?.data?.message ?? "Couldn’t place the order. Please try again.");
+      setBusy(false);
+    }
+  }
 
   return (
     <form className="mx-auto max-w-md" onSubmit={(e) => {
       e.preventDefault();
       if (stage < 2) return setStage(stage + 1);
-      addOrder({ from: data.from, drop: data.drop, to: data.to, item: data.item });
-      router.push("/users");
+      placeOrder();
     }}>
       <p className="text-slate-500">Step {stage + 1} of 3</p>
       <div className="my-2 flex gap-1.5">
@@ -44,9 +64,10 @@ export default function SendPage() {
       {stage === 2 && (
         <p className="mt-4 rounded-xl bg-white p-4 text-slate-600">From <b>{data.from}</b> to <b>{data.drop}</b> for <b>{data.to}</b>. You’ll see the price before you pay.</p>
       )}
+      {error && <p role="alert" className="mt-4 text-red-600">{error}</p>}
       <div className="mt-6 flex gap-2">
         {stage > 0 && <button type="button" onClick={() => setStage(stage - 1)} className="h-11 cursor-pointer rounded-xl border border-slate-300 px-5 font-bold">Back</button>}
-        <button className="h-11 flex-1 cursor-pointer rounded-xl bg-[#143d2b] font-bold text-[#f5ecd2]">{stage < 2 ? "Continue" : "Place order"}</button>
+        <button disabled={busy} className="h-11 flex-1 disabled:opacity-60 cursor-pointer rounded-xl bg-[#143d2b] font-bold text-[#f5ecd2]">{stage < 2 ? "Continue" : busy ? "Placing order…" : "Place order"}</button>
       </div>
     </form>
   );

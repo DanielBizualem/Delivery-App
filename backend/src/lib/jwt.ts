@@ -24,14 +24,15 @@ export function jwt_refresh_token(payload:authPayload):string{
     return jwt.sign(payload,env.jwt_refresh_token, {expiresIn:'7d', jwtid:crypto.randomUUID()})
 }
 
-export function verifyAccessToken(token:string):authPayload{
-    if(!env.jwt_access_token){
+export function verifyAccessToken(token: string): authPayload {
+    if (!env.jwt_access_token) {
         throw new AppError(500, 'Access token secret is not configured!')
     }
-    try{
-        return jwt.verify(token,env.jwt_access_token) as authPayload
-    }catch(error){
-        throw new AppError(401,'Invalid access token or expired access token!')
+    try {
+        return jwt.verify(token, env.jwt_access_token) as authPayload
+    } catch (error) {
+        console.log("JWT error:", (error as Error).message) // temporary
+        throw new AppError(401, 'Invalid or expired access token!')
     }
 }
 

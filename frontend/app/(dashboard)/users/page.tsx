@@ -6,7 +6,8 @@ import OrderCard from "../../../components/customer/OrderCard";
 import { useCustomer } from "../../../components/customer/store";
 
 export default function HomePage() {
-  const active = useCustomer().orders.filter((o) => o.step < 6);
+  const { orders, loading, error } = useCustomer();
+  const active = orders.filter((o) => o.step < 6);
 
   return (
     <>
@@ -20,7 +21,9 @@ export default function HomePage() {
       <h2 className="mb-3 mt-8 text-base font-bold">In progress</h2>
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
         {active.map((o, i) => <OrderCard key={o.id} order={o} expanded={i === 0} />)}
-        {active.length === 0 && <p className="text-slate-500">Nothing on the way right now.</p>}
+        {error && <p role="alert" className="text-red-600">{error}</p>}
+        {loading && <p className="text-slate-500">Loading…</p>}
+        {!loading && !error && active.length === 0 && <p className="text-slate-500">Nothing on the way right now.</p>}
       </div>
     </>
   );

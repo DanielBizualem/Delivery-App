@@ -6,19 +6,19 @@ const courierRoute = Router();
 courierRoute.use(authMiddleware);
 
 courierRoute.get("/orders", async (_req, res) => {
-    res.json(await myOrders(res.locals.user.userId));
+    res.json(await myOrders(req.user!.userId));
 });
 courierRoute.get("/stats", async (_req, res) => {
-    res.json(await deliveryStats(res.locals.user.userId));
+    res.json(await deliveryStats(req.user!.userId));
 });
 courierRoute.patch("/orders/:id/accept", async (req, res) => {
-    res.json(await updateDelivery(res.locals.user.userId, req.params.id, "accept"));
+    res.json(await updateDelivery(req.user!.userId, req.params.id, "accept"));
 });
 courierRoute.patch("/orders/:id/pickup", async (req, res) => {
-    res.json(await updateDelivery(res.locals.user.userId, req.params.id, "pickUp"));
+    res.json(await updateDelivery(req.user!.userId, req.params.id, "pickUp"));
 });
 courierRoute.patch("/orders/:id/deliver", async (req, res) => {
-    res.json(await updateDelivery(res.locals.user.userId, req.params.id, "deliver"));
+    res.json(await updateDelivery(req.user!.userId, req.params.id, "deliver"));
 });
 
 export default courierRoute;
