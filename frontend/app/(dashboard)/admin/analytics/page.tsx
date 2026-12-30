@@ -1,19 +1,13 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
+import summeryApi from "../../../../common/summeryApi.js";
+import Axios from "../../../../utils/Axios.js";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { STATS, useAdmin } from "../../../../components/admin/store";
+import { message, unwrap } from "../../../../components/admin/store";
 import { ui } from "../../../../components/admin/ui";
 
-const COLORS = ["#143d2b", "#c99a3f", "#6fae86"];
-
-// sample labels, one per value in STATS
-const LABELS: Record<string, string[]> = {
-  "7d": ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"],
-  "30d": ["Week 1", "Week 2", "Week 3", "Week 4"],
-  "90d": ["Month 1", "Month 2", "Month 3"],
-  year: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-};
+const COLORS = ["#143d2b", "#c99a3f", "#6fae86", "#64748b", "#b23a2b"];
 
 function Chart({ title, children }: { title: string; children: ReactElement }) {
   return (
@@ -27,12 +21,21 @@ function Chart({ title, children }: { title: string; children: ReactElement }) {
 }
 
 export default function AnalyticsPage() {
-  const { orders, bikers } = useAdmin();
   const [range, setRange] = useState("7d");
-  const stats = STATS[range];
-  const trend = stats.bars.map((value, i) => ({ name: LABELS[range][i], Orders: value }));
-  const status = ["pending", "assigned"].map((s) => ({ name: s, value: orders.filter((o) => o.status === s).length }));
-  const ranking = bikers.map((b) => ({ name: b.name, Orders: b.orders }));
+  const [stats, setStats] = useState<any>();
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let current = true;
+    Axios.get(summeryApi.adminAnalytics.url, { params: { range } })
+      .then((res) => { if (current) { setStats(unwrap(res.data)); setError(""); } })
+      .catch((err) => { if (current) setError(message(err)); });
+    return () => { current = false; };
+  }, [range]);
+
+  const trend = stats?.orders.daily.map((d: any) => ({ name: d.date.slice(5), Orders: d.total })) ?? [];
+  const status: { name: string; value: number }[] = stats?.orders.byStatus.map((s: any) => ({ name: s.status, value: s.total })) ?? [];
+  const ranking = stats?.topBikers.map((b: any) => ({ name: b.fullname, Orders: b.delivered })) ?? [];
 
   return (
     <>
@@ -46,11 +49,12 @@ export default function AnalyticsPage() {
         </select>
       </div>
 
+      {error && <p role="alert" className="mb-3 text-red-600">{error}</p>}
       <div className={ui.cards}>
-        <div className={ui.card}>New customers<b>{stats.customers}</b></div>
-        <div className={ui.card}>Orders<b>{stats.orders}</b></div>
-        <div className={ui.card}>Revenue (ETB)<b>{stats.revenue.toLocaleString("en-US")}</b></div>
-        <div className={ui.card}>Registered bikers<b>{bikers.length}</b></div>
+        <div className={ui.card}>New customers<b>{stats?.customers.new ?? "–"}</b></div>
+        <div className={ui.card}>Orders<b>{stats?.orders.total ?? "–"}</b></div>
+        <div className={ui.card}>Revenue (ETB)<b>{stats?.revenue.toLocaleString("en-US") ?? "–"}</b></div>
+        <div className={ui.card}>Registered bikers<b>{stats?.bikers.total ?? "–"}</b></div>
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
@@ -65,15 +69,15 @@ export default function AnalyticsPage() {
             </AreaChart>
           </Chart>
         </div>
-        <Chart title="Current orders by status">
+        <Chart title="Orders by status">
           <PieChart>
             <Pie data={status} dataKey="value" nameKey="name" innerRadius={60} outerRadius={95} paddingAngle={3} label>
-              {status.map((s, i) => <Cell key={s.name} fill={COLORS[i]} />)}
+              {status.map((s, i) => <Cell key={s.name} fill={COLORS[i % COLORS.length]} />)}
             </Pie>
             <Tooltip />
           </PieChart>
         </Chart>
-        <Chart title="Orders per biker">
+        <Chart title="Top bikers (delivered)">
           <BarChart data={ranking} margin={{ left: -20 }}>
             <CartesianGrid stroke="#eef0f2" vertical={false} />
             <XAxis dataKey="name" tickLine={false} axisLine={false} />

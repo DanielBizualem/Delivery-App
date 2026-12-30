@@ -1,14 +1,14 @@
 import { Router } from "express";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { getAnalytics } from "../service/analyticsService.js";
-import { changeCourierStatus, registerCourier } from "../service/courierService.js";
+import { changeCourierStatus, getRiders, registerCourier, updateRider } from "../service/courierService.js";
 import { ongoingOrders } from "../service/deliveryService.js";
 import { assignOrder, getPricing, listPendingOrders, quoteOrder, updatePricing, verifyPayment } from "../service/orderService.js";
 
 const adminRoute = Router();
 adminRoute.use(authMiddleware);
 
-adminRoute.get("/orders", async (_req, res) => {
+adminRoute.get("/orders", async (req, res) => {
     res.json(await listPendingOrders(req.user!.userId));
 });
 
@@ -36,7 +36,7 @@ adminRoute.get("/analytics", async (req, res) => {
     res.json(await getAnalytics(req.user!.userId, req.query.range));
 });
 
-adminRoute.get("/pricing", async (_req, res) => {
+adminRoute.get("/pricing", async (req, res) => {
     res.json(await getPricing(req.user!.userId));
 });
 
@@ -44,8 +44,16 @@ adminRoute.put("/pricing", async (req, res) => {
     const { pricePerKm, pricePerKg } = req.body ?? {};
     res.json(await updatePricing(req.user!.userId, pricePerKm, pricePerKg));
 });
-adminRoute.get("/orders/active", async (_req, res) => {
+adminRoute.get("/orders/active", async (req, res) => {
     res.json(await ongoingOrders(req.user!.userId));
+});
+
+adminRoute.get("/bikers", async (req, res) => {
+    res.json(await getRiders(req.user!.userId));
+});
+
+adminRoute.patch("/bikers/:id", async (req, res) => {
+    res.json(await updateRider(req.user!.userId, String(req.params.id), req.body));
 });
 
 

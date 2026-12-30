@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { AppError } from "../error/AppError.js";
-import { insertCourier, setCourierActive } from "../repository/courierRepository.js";
+import { findAllBikers, insertCourier, setCourierActive, updateBikerById } from "../repository/courierRepository.js";
 import { findAdminId } from "../repository/orderRepository.js";
 
 export async function registerCourier(adminUserId: string, body: any) {
@@ -52,4 +52,42 @@ export async function changeCourierStatus(adminUserId: string, bikerId: string, 
     const biker = await setCourierActive(bikerId, isActive);
     if (!biker) throw new AppError(409, "Biker not found or still on a delivery");
     return biker;
+}
+
+async function requireAdmin(userId: string) {
+    if (!(await findAdminId(userId))) throw new AppError(403, "Admins only");
+}
+
+export async function getRiders(userId: string) {
+    await requireAdmin(userId);
+    return findAllBikers();
+}
+
+export async function updateRider(userId: string, bikerId: string, body: any) {
+    await requireAdmin(userId);
+
+    const text = (key: string) => {
+        const value = body?.[key];
+        if (value === undefined) return undefined; // not being changed
+        if (typeof value !== "string" || !value.trim()) throw new AppError(400, `Invalid ${key}`);
+        return value.trim();
+    };
+
+    const user = { email: text("email")?.toLowerCase(), phoneNumber: text("phoneNumber") };
+    const profile = { fullname: text("fullname"), address: text("address"), parentInfo: text("parentInfo") };
+
+    if (![...Object.values(user), ...Object.values(profile)].some(Boolean)) {
+        throw new AppError(400, "Nothing to update");
+    }
+
+    try {
+        if (!(await updateBikerById(bikerId, user, profile))) throw new AppError(404, "Rider not found");
+        return { success: true };
+    } catch (err) {
+        const e = err as { code?: string; cause?: { code?: string } };
+        if ((e.cause?.code ?? e.code) === "23505") {
+            throw new AppError(409, "Email or phone number already exists");
+        }
+        throw err;
+    }
 }

@@ -109,7 +109,9 @@ export const summeryApi = {
     getOngoingOrders:{
         url:"/api/admin/orders/active",
         method:"GET"
-    }
+    },
+    getRiders:{ url:"/api/admin/bikers", method:"GET" },
+    updateRider:{ url:"/api/admin/bikers/:id", method:"PATCH" },
 
 };
 

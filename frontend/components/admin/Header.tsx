@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { FaArrowRightFromBracket, FaBox, FaReceipt, FaRegBell, FaRegUser } from "react-icons/fa6";
 import { useAdmin } from "./store";
+import { logout } from "../../utils/logout.js";
 
-// with real data: minutes = (Date.now() - new Date(createdAt).getTime()) / 60000
 function timeAgo(minutes = 0) {
   if (minutes < 1) return "Just now";
   const [value, unit] = minutes < 60 ? [minutes, "minute"]
@@ -22,11 +22,11 @@ export default function Header() {
 
   const [read, setRead] = useState<string[]>([]);
   const alerts = orders
-    .filter((o) => !o.fee || o.payment === "pending")
+    .filter((o) => o.status === "pending" && (!o.fee || o.payment === "pending"))
     .map((o) => ({
       id: `${o.id}-${o.fee ? "payment" : "price"}`,
-      title: o.fee ? `Payment receipt for order #${o.id}` : `New order #${o.id} needs a price`,
-      detail: o.fee ? `${o.to} · ${o.fee} ETB to verify` : `${o.to} · ${o.kg} kg`,
+      title: o.fee ? `Payment receipt for order #${o.id.slice(0, 8)}` : `New order #${o.id.slice(0, 8)} needs a price`,
+      detail: o.fee ? `${o.to} · ${o.fee} ETB to verify` : o.kg ? `${o.to} · ${o.kg} kg` : o.to,
       Icon: o.fee ? FaReceipt : FaBox,
       minutes: o.minutesAgo ?? 0,
     }))
@@ -84,9 +84,10 @@ export default function Header() {
             <p className="font-semibold text-slate-900">System Admin</p>
             <p className="text-xs text-slate-500">Administrator</p>
           </div>
-          {/* TODO: connect profile and logout */}
+          {/* TODO: connect profile */}
           <button className={row} onClick={close}><FaRegUser /> My profile</button>
-          <button className={`${row} border-t border-slate-100 text-red-600`} onClick={close}><FaArrowRightFromBracket /> Log out</button>
+          <button className={`${row} border-t border-slate-100 text-red-600`}
+            onClick={() => logout().catch(() => alert("Couldn’t log out. Please try again."))}><FaArrowRightFromBracket /> Log out</button>
         </div>
       )}
     </header>
