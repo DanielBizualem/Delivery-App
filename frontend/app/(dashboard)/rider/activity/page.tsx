@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { useBiker } from "../../../../components/rider/store";
 
-const RANGES = [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["365", "This year"]];
+const RANGES = [["7d", "7 days", "last7Days"], ["30d", "30 days", "last30Days"], ["90d", "90 days", "last90Days"], ["year", "This year", "thisYear"]];
 
 export default function BikerActivityPage() {
-  const { jobs } = useBiker();
-  const [range, setRange] = useState("30");
-  // sample "year" is 365 days; the API's year starts on January 1
-  const done = jobs.filter((j) => j.step === 3 && j.daysAgo < Number(range));
+  const { jobs, stats, range, setRange, error } = useBiker();
+  const done = jobs.filter((j) => j.step === 3);
+  const total = stats?.[RANGES.find((r) => r[0] === range)![2]];
 
   return (
     <>
@@ -24,8 +22,9 @@ export default function BikerActivityPage() {
       </div>
       <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <p className="text-slate-500">Successful deliveries</p>
-        <p className="text-4xl font-extrabold text-[#143d2b]">{done.length}</p>
+        <p className="text-4xl font-extrabold text-[#143d2b]">{total ?? "–"}</p>
       </div>
+      {error && <p role="alert" className="mb-3 text-red-600">{error}</p>}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full whitespace-nowrap text-left">
           <thead className="bg-slate-50 text-xs text-slate-500">
@@ -38,7 +37,7 @@ export default function BikerActivityPage() {
           <tbody>
             {done.map((j) => (
               <tr key={j.id} className="border-t border-slate-100 hover:bg-slate-50">
-                <td className="px-4 py-3 font-bold">#{j.id}</td>
+                <td className="px-4 py-3 font-bold">#{j.id.slice(0, 8)}</td>
                 <td className="px-4 py-3">{j.item}</td>
                 <td className="px-4 py-3">{j.to}</td>
                 <td className="px-4 py-3">{j.from}</td>
@@ -57,3 +56,5 @@ export default function BikerActivityPage() {
     </>
   );
 }
+
+//2YcljxQV_SBB  ermiyas@gmail.com

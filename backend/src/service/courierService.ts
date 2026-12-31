@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { AppError } from "../error/AppError.js";
-import { findAllBikers, insertCourier, setCourierActive, updateBikerById } from "../repository/courierRepository.js";
+import { findAllBikers, findCourier, findDeliveries, insertCourier, setCourierActive, updateAvailability, updateBikerById } from "../repository/courierRepository.js";
 import { findAdminId } from "../repository/orderRepository.js";
 
 export async function registerCourier(adminUserId: string, body: any) {
@@ -90,4 +90,40 @@ export async function updateRider(userId: string, bikerId: string, body: any) {
         }
         throw err;
     }
+}
+
+async function requireCourier(userId: string) {
+    const courier = await findCourier(userId);
+    if (!courier) throw new AppError(403, "Active riders only");
+    return courier;
+}
+
+export async function getAvailability(userId: string) {
+    return { status: (await requireCourier(userId)).availabilityStatus };
+}
+
+export async function setAvailability(userId: string, status: unknown) {
+    if (status !== "available" && status !== "offline") {
+        throw new AppError(400, "status must be available or offline");
+    }
+    const { bikerId } = await requireCourier(userId);
+    const updated = await updateAvailability(bikerId, status);
+    if (!updated) throw new AppError(409, "You can't change this during a delivery");
+    return updated;
+}
+
+export async function deliveryHistory(userId: string, range: unknown = "30d") {
+    const days: Record<string, number> = { "7d": 7, "30d": 30, "90d": 90 };
+    if (typeof range !== "string" || !["7d", "30d", "90d", "year"].includes(range)) {
+        throw new AppError(400, "range must be 7d, 30d, 90d or year");
+    }
+    const { bikerId } = await requireCourier(userId);
+
+    const offset = 3 * 60 * 60 * 1000; // Ethiopia, UTC+3
+    const now = new Date(Date.now() + offset);
+    const first = range === "year"
+        ? Date.UTC(now.getUTCFullYear(), 0, 1)
+        : Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days[range]! + 1);
+
+    return findDeliveries(bikerId, new Date(first - offset));
 }

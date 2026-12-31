@@ -1,6 +1,7 @@
 import { db } from "../drizzle/db.js";
-import { bikers, userSessions, users } from "../drizzle/schema.js";
-import { eq, and, isNull, ne, getTableColumns} from "drizzle-orm";
+import { bikers, userSessions, users,orders } from "../drizzle/schema.js";
+import { eq, and,desc, gte, isNull, ne, getTableColumns} from "drizzle-orm";
+
 
 export const insertCourier = (
     user: { email: string; phoneNumber: string; passwordHash: string },
@@ -67,3 +68,26 @@ export const updateBikerById = (bikerId: string, user: UserChanges, profile: Bik
         }
         return biker.bikerId;
     });
+
+export async function findCourier(userId: string) {
+    const [biker] = await db.select().from(bikers)
+        .where(and(eq(bikers.userId, userId), eq(bikers.isActive, true)));
+    return biker;
+}
+    
+export async function updateAvailability(bikerId: string, status: "available" | "offline") {
+    const [updated] = await db.update(bikers)
+        .set({ availabilityStatus: status })
+        .where(and(eq(bikers.bikerId, bikerId), ne(bikers.availabilityStatus, "busy")))
+        .returning({ status: bikers.availabilityStatus });
+    return updated;
+}
+    
+export const findDeliveries = (bikerId: string, start: Date) =>
+    db.select().from(orders)
+        .where(and(
+            eq(orders.bikerId, bikerId),
+            eq(orders.orderStatus, "delivered"),
+            gte(orders.deliveredAt, start),
+        ))
+        .orderBy(desc(orders.deliveredAt));

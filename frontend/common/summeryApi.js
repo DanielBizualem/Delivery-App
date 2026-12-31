@@ -67,6 +67,9 @@ export const summeryApi = {
         url:"/api/courier/orders/:id/deliver",
         method:"PATCH"
     },
+    getAvailability:{ url:"/api/courier/availability", method:"GET" },
+    setAvailability:{ url:"/api/courier/availability", method:"PATCH" },
+    deliveryHistory:{ url:"/api/courier/history", method:"GET" },
 
     // admin role api's
 
