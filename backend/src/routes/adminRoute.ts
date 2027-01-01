@@ -49,7 +49,7 @@ adminRoute.get("/orders/active", async (req, res) => {
 });
 
 adminRoute.get("/bikers", async (req, res) => {
-    res.json(await getRiders(req.user!.userId));
+    res.json(await getRiders(req.user!.userId, req.query.range));
 });
 
 adminRoute.patch("/bikers/:id", async (req, res) => {

@@ -1,6 +1,6 @@
 import { db } from "../drizzle/db.js";
 import { bikers, userSessions, users,orders } from "../drizzle/schema.js";
-import { eq, and,desc, gte, isNull, ne, getTableColumns} from "drizzle-orm";
+import { eq, and,desc,count, gte, isNull, ne, getTableColumns} from "drizzle-orm";
 
 
 export const insertCourier = (
@@ -46,10 +46,22 @@ export async function isDeactivatedBiker(userId: string) {
 }
 
 
-export const findAllBikers = () =>
-    db.select({ ...getTableColumns(bikers), email: users.email, phoneNumber: users.phoneNumber })
+export const findAllBikers = (start: Date) =>
+    db.select({
+        ...getTableColumns(bikers),
+        email: users.email,
+        phoneNumber: users.phoneNumber,
+        deliveredCount: count(orders.orderId),
+    })
         .from(bikers)
-        .innerJoin(users, eq(users.userId, bikers.userId));
+        .innerJoin(users, eq(users.userId, bikers.userId))
+        // filters stay in the join, so riders with 0 deliveries still show
+        .leftJoin(orders, and(
+            eq(orders.bikerId, bikers.bikerId),
+            eq(orders.orderStatus, "delivered"),
+            gte(orders.deliveredAt, start),
+        ))
+        .groupBy(bikers.bikerId, users.email, users.phoneNumber);
 
 type UserChanges = { email?: string; phoneNumber?: string };
 type BikerChanges = { fullname?: string; address?: string; parentInfo?: string };

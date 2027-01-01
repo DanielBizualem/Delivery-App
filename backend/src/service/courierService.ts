@@ -58,9 +58,16 @@ async function requireAdmin(userId: string) {
     if (!(await findAdminId(userId))) throw new AppError(403, "Admins only");
 }
 
-export async function getRiders(userId: string) {
+function rangeStart(range: unknown) {
+    const now = new Date();
+    if (range === "year") return new Date(now.getFullYear(), 0, 1);
+    const days = range === "7d" ? 7 : range === "90d" ? 90 : 30; // default 30
+    return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+}
+
+export async function getRiders(userId: string, range: unknown) {
     await requireAdmin(userId);
-    return findAllBikers();
+    return findAllBikers(rangeStart(range));
 }
 
 export async function updateRider(userId: string, bikerId: string, body: any) {

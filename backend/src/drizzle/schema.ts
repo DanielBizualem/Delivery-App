@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import {
     boolean, date, index, numeric, pgEnum, pgTable,
-    text, timestamp, uniqueIndex, uuid, varchar,
+    text, timestamp, uniqueIndex, uuid, varchar,primaryKey
 } from 'drizzle-orm/pg-core'
 
 // Enums (status values are assumptions, adjust to your workflow)
@@ -126,3 +126,8 @@ export const passwordResets = pgTable('password_resets', {
     expiresAt: timestamptz('expires_at').notNull(),
     usedAt: timestamptz('used_at'),
 })
+
+export const notificationReads = pgTable("notification_reads", {
+    userId: uuid("user_id").notNull().references(() => users.userId, { onDelete: "cascade" }),
+    alertId: varchar("alert_id", { length: 60 }).notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.alertId] })]);

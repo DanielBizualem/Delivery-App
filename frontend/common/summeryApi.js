@@ -115,6 +115,7 @@ export const summeryApi = {
     },
     getRiders:{ url:"/api/admin/bikers", method:"GET" },
     updateRider:{ url:"/api/admin/bikers/:id", method:"PATCH" },
+    readAlerts: { url: "/api/notifications/read" },
 
 };
 

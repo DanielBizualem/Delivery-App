@@ -1,20 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import summeryApi from "../../../../common/summeryApi.js";
 import Axios from "../../../../utils/Axios.js";
 import { ui } from "../../../../components/admin/ui";
 import { read, unwrap, url, useAdmin } from "../../../../components/admin/store";
+
+const ranges = [["7d", "Last 7 days"], ["30d", "Last 30 days"], ["90d", "Last 90 days"], ["year", "This year"]];
 
 export default function BikersPage() {
   const { bikers, error, run } = useAdmin();
   const [editing, setEditing] = useState<string>();
   const [password, setPassword] = useState("");
   const current = bikers.find((b) => b.id === editing);
+  const [range, setRange] = useState("7d");
+  const [delivered, setDelivered] = useState<Record<string, number>>();
+
+  useEffect(() => {
+    let ignore = false; // skips a late response from an earlier filter
+    setDelivered(undefined);
+    Axios.get(summeryApi.getRiders.url, { params: { range } }) // use your GET bikers key
+      .then((res) => {
+        const list: { bikerId: string; deliveredCount: number }[] = unwrap(res.data) ?? res.data;
+        if (!ignore) setDelivered(Object.fromEntries(list.map((r) => [r.bikerId, r.deliveredCount])));
+      })
+      .catch(console.error);
+    return () => { ignore = true; };
+  }, [range]);
 
   return (
     <>
-      <h1 className={ui.h1}>Bikers</h1>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">Bikers</h1>
+        <select className={`${ui.input} ml-auto cursor-pointer`} aria-label="Delivery period" value={range} onChange={(e) => setRange(e.target.value)}>
+          {ranges.map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </div>
+
       {error && <p role="alert" className="mb-3 text-red-600">{error}</p>}
       {password && (
         <p className={`${ui.card} mb-3`}>Temporary password (shown once): <code className="font-bold text-slate-900">{password}</code>{" "}
@@ -22,18 +46,18 @@ export default function BikersPage() {
       )}
       <div className={ui.scroll}>
         <table className={ui.table}>
-          <thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Delivered</th><th>Actions</th></tr></thead>
           <tbody>
             {bikers.map((b) => (
               <tr key={b.id}>
                 <td>{b.name}</td><td>{b.phone}</td><td>{b.active ? b.status : "deactivated"}</td>
+                <td>{delivered ? delivered[b.id] ?? 0 : "…"}</td>
                 <td className={ui.row}>
                   <button className={ui.alt} onClick={() => setEditing(b.id)}>Edit</button>
                   <button className={ui.alt} disabled={b.status === "busy"}
                     onClick={() => run(() => Axios.patch(url(summeryApi.changeRiderStatus, b.id), { isActive: !b.active }))}>
                     {b.active ? "Deactivate" : "Activate"}
                   </button>
-                  
                 </td>
               </tr>
             ))}
