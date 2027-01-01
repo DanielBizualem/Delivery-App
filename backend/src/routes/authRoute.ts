@@ -7,9 +7,9 @@ export const authRouter = Router()
 
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 10,
+    limit: 2,
     skipSuccessfulRequests: true,
-    message: { message: "Too many attempts. Try again later." },
+    message: { message: "Too many attempts. blocked for 15 minutes." },
 });
 
 const resetLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 });

@@ -27,6 +27,16 @@ orderRoute.get("/", async (req, res) => {
     res.json(await orderHistory(req?.user!.userId, req.query.range));
 });
 
-orderRoute.post("/:id/payment", upload.single("receipt"), async (req, res) => {
-    res.status(201).json(await uploadReceipt(req?.user!.userId, String(req.params.id), req.file));
-});
+orderRoute.post("/:id/payment",
+    (req, res, next) => { console.log("1. route hit"); next(); },
+    upload.single("receipt"),
+    async (req, res, next) => {
+        console.log("2. multer done", req.file?.size);
+        try {
+            res.status(201).json(await uploadReceipt(req.user!.userId, String(req.params.id), req.file));
+        } catch (err) {
+            console.error("upload failed:", err);
+            next(err);
+        }
+    }
+);

@@ -50,7 +50,15 @@ export async function findOrder(orderId: string, customerId: string) {
 }
 
 export const findPendingOrders = () =>
-    db.select().from(orders).where(eq(orders.orderStatus, "pending"))
+    db.select({
+        ...getTableColumns(orders),
+        paymentStatus: payments.paymentStatus,
+        receiptUrl: payments.receiptUrl,
+        paidAmount: payments.amount,
+    })
+        .from(orders)
+        .leftJoin(payments, eq(payments.orderId, orders.orderId))
+        .where(eq(orders.orderStatus, "pending"))
         .orderBy(desc(orders.createdAt));
 
 export const setQuote = (

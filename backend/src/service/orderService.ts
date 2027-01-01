@@ -1,6 +1,7 @@
 import { AppError } from "../error/AppError.js";
 import * as repo from "../repository/orderRepository.js";
-import { v2 as cloudinary } from "cloudinary";
+//import { v2 as cloudinary } from "cloudinary";
+import cloudinary from "../config/cloudinary.js";
 
 const TEXT = ["recipientFullname", "contactPhone", "pickupAddress", "dropoffAddress", "itemDescription"];
 
