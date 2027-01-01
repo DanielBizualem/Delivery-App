@@ -140,3 +140,8 @@ export async function orderHistory(userId: string, range: unknown = "30d") {
 
     return repo.findOrders(await getCustomerId(userId), new Date(first - offset));
 }
+
+export async function listDeliveredOrders(userId: string) {
+    await requireAdmin(userId);
+    return repo.findDeliveredOrders();
+}

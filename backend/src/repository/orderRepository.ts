@@ -127,3 +127,15 @@ export const assignBiker = (orderId: string, bikerId: string) =>
         return order;
     });
 
+export const findDeliveredOrders = () =>
+    db.select({
+        orderId: orders.orderId,
+        recipientFullname: orders.recipientFullname,
+        pickupAddress: orders.pickupAddress,
+        dropoffAddress: orders.dropoffAddress,
+        orderStatus: orders.orderStatus,
+        deliveredAt: orders.deliveredAt,
+    })
+        .from(orders)
+        .where(eq(orders.orderStatus, "delivered"))
+        .orderBy(desc(orders.deliveredAt));

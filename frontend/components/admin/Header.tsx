@@ -23,6 +23,19 @@ export default function Header() {
   const close = () => setOpen(undefined);
 
   const [read, setRead] = useState<string[]>([]);
+  const [photo, setPhoto] = useState<string>();
+
+  // load the profile photo, and reload it when the profile page changes it
+  useEffect(() => {
+    const loadPhoto = () =>
+      Axios.get(summeryApi.profile.url)
+        .then((res) => setPhoto(res.data.photoUrl ?? undefined))
+        .catch(console.error);
+
+    loadPhoto();
+    window.addEventListener("profile-updated", loadPhoto);
+    return () => window.removeEventListener("profile-updated", loadPhoto);
+  }, []);
 
   // load saved read notifications
   useEffect(() => {
@@ -76,7 +89,7 @@ export default function Header() {
   const row = "flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50";
 
   return (
-    <header className="relative flex h-14 shrink-0 items-center justify-end gap-2 border-b border-slate-200 bg-white px-4 md:px-6">
+    <header className="relative flex h-14 shrink-0 items-center justify-end gap-4 border-b border-slate-200 bg-white px-4 md:px-7">
       <button data-popup className={icon} aria-label={`Notifications (${unread} unread)`} aria-expanded={open === "alerts"}
         onClick={() => setOpen(open === "alerts" ? undefined : "alerts")}>
         <FaRegBell />
@@ -86,9 +99,9 @@ export default function Header() {
           </span>
         )}
       </button>
-      <button data-popup className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#143d2b] text-xs font-bold text-[#f5ecd2]"
+      <button data-popup className="flex size-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#143d2b] text-xs font-bold text-[#f5ecd2]"
         aria-label="Profile" aria-expanded={open === "profile"} onClick={() => setOpen(open === "profile" ? undefined : "profile")}>
-        SA
+        {photo ? <img src={photo} alt="" className="size-full object-cover" /> : "SA"}
       </button>
 
       {open === "alerts" && (
@@ -123,8 +136,7 @@ export default function Header() {
             <p className="font-semibold text-slate-900">System Admin</p>
             <p className="text-xs text-slate-500">Administrator</p>
           </div>
-          {/* TODO: connect profile */}
-          <button className={row} onClick={close}><FaRegUser /> My profile</button>
+          <Link href="/admin/profile" className={row} onClick={close}><FaRegUser /> My profile</Link>
           <button className={`${row} border-t border-slate-100 text-red-600`}
             onClick={() => logout().catch(() => alert("Couldn’t log out. Please try again."))}><FaArrowRightFromBracket /> Log out</button>
         </div>

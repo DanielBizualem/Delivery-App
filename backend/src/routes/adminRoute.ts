@@ -3,7 +3,7 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 import { getAnalytics } from "../service/analyticsService.js";
 import { changeCourierStatus, getRiders, registerCourier, updateRider } from "../service/courierService.js";
 import { ongoingOrders } from "../service/deliveryService.js";
-import { assignOrder, getPricing, listPendingOrders, quoteOrder, updatePricing, verifyPayment } from "../service/orderService.js";
+import { assignOrder, getPricing, listDeliveredOrders, listPendingOrders, quoteOrder, updatePricing, verifyPayment } from "../service/orderService.js";
 
 const adminRoute = Router();
 adminRoute.use(authMiddleware);
@@ -54,6 +54,10 @@ adminRoute.get("/bikers", async (req, res) => {
 
 adminRoute.patch("/bikers/:id", async (req, res) => {
     res.json(await updateRider(req.user!.userId, String(req.params.id), req.body));
+});
+
+adminRoute.get("/orders/history", async (req, res) => {
+    res.json(await listDeliveredOrders(req.user!.userId));
 });
 
 
