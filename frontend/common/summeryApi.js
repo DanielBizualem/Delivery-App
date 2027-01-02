@@ -37,7 +37,7 @@ export const summeryApi = {
         url:"/api/order/:id",
         method:"GET"
     },
-    orderHistory:{
+    userOrderHistory:{
         url:"/api/order",
         method:"GET"
     },

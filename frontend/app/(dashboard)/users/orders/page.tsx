@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import OrderCard from "../../../../components/customer/OrderCard";
 import { fetchOrders, useCustomer, type Order } from "../../../../components/customer/store";
 
-const RANGES = [["7d", "7 days"], ["30d", "30 days"], ["90d", "90 days"], ["year", "This year"]];
+const RANGES = [["7d", "Last 7 days"], ["30d", "Last 30 days"], ["90d", "Last 90 days"], ["year", "This year"]];
 
 export default function ActivityPage() {
   const { orders } = useCustomer();
-  const [range, setRange] = useState("30d");
+  const [range, setRange] = useState("7d");
   const [shown, setShown] = useState<Order[]>([]);
   const [error, setError] = useState("");
 
@@ -22,21 +22,21 @@ export default function ActivityPage() {
   }, [range, orders]);
 
   return (
-    <>
-      <h1 className="mb-4 text-2xl font-extrabold">Activity</h1>
-      <div className="mb-5 flex gap-2 overflow-x-auto">
-        {RANGES.map(([value, label]) => (
-          <button key={value} aria-pressed={range === value} onClick={() => setRange(value)}
-            className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 font-semibold ${range === value ? "border-[#143d2b] bg-[#143d2b] text-[#f5ecd2]" : "border-slate-200 bg-white"}`}>
-            {label}
-          </button>
-        ))}
+    <div className="lg:mx-auto lg:max-w-4xl lg:py-4">
+      <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
+        <h1 className="text-2xl font-extrabold">Activity</h1>
+        <select aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)}
+          className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold focus:outline-2 focus:outline-[#143d2b]">
+          {RANGES.map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
       </div>
-      <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
+      <div className="grid gap-3 lg:gap-4">
         {shown.map((o) => <OrderCard key={o.id} order={o} />)}
         {error && <p role="alert" className="text-red-600">{error}</p>}
         {!error && shown.length === 0 && <p className="text-slate-500">No orders in this period.</p>}
       </div>
-    </>
+    </div>
   );
 }

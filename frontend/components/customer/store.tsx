@@ -19,7 +19,7 @@ function getStep(o: any) {
 }
 
 export async function fetchOrders(range: string): Promise<Order[]> {
-  const { data } = await Axios.get(summeryApi.orderHistory.url, { params: { range } });
+  const { data } = await Axios.get(summeryApi.userOrderHistory.url, { params: { range } });
   const list: any[] = Array.isArray(data) ? data : data.orders ?? data.data ?? [];
   return list
     .filter((o) => o.orderStatus !== "cancelled")

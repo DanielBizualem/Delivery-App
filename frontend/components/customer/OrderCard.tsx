@@ -42,17 +42,22 @@ export default function OrderCard({ order: o, expanded = false }: { order: Order
       </div>
 
       {o.step === 1 && (
-        <form className="mt-4 rounded-xl bg-[#143d2b] p-4 text-[#f5ecd2]" onSubmit={(e) => { e.preventDefault(); upload(); }}>
-          {o.rejected && <p className="mb-2 font-bold">Your last receipt was rejected. Please upload it again.</p>}
-          <p>Amount to pay</p>
-          <p className="text-3xl font-extrabold">{o.fee} ETB</p>
-          <p className="opacity-80">Send it to your bank or mobile money account, then upload the receipt.</p>
-          <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#f5ecd2]/50 p-3 focus-within:outline-2">
-            <FaCloudArrowUp /> <span className="truncate">{file?.name ?? "Choose receipt image"}</span>
-            <input type="file" accept="image/*" required className="sr-only" onChange={(e) => setFile(e.target.files?.[0])} />
-          </label>
-          {error && <p role="alert" className="mt-2">{error}</p>}
-          <button disabled={!file || busy} className="mt-2 w-full cursor-pointer rounded-lg bg-[#f5ecd2] py-2.5 font-bold text-[#143d2b] disabled:opacity-50">{busy ? "Uploading…" : "Submit receipt"}</button>
+        <form className="mt-4 rounded-xl bg-[#143d2b] p-4 text-[#f5ecd2] lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-8 lg:p-5"
+          onSubmit={(e) => { e.preventDefault(); upload(); }}>
+          {o.rejected && <p className="mb-2 font-bold lg:col-span-2">Your last receipt was rejected. Please upload it again.</p>}
+          <div>
+            <p>Amount to pay</p>
+            <p className="text-3xl font-extrabold">{o.fee} ETB</p>
+            <p className="opacity-80">Send it to your bank or mobile money account, then upload the receipt.</p>
+          </div>
+          <div>
+            <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#f5ecd2]/50 p-3 focus-within:outline-2 lg:mt-0">
+              <FaCloudArrowUp /> <span className="truncate">{file?.name ?? "Choose receipt image"}</span>
+              <input type="file" accept="image/*" required className="sr-only" onChange={(e) => setFile(e.target.files?.[0])} />
+            </label>
+            {error && <p role="alert" className="mt-2">{error}</p>}
+            <button disabled={!file || busy} className="mt-2 w-full cursor-pointer rounded-lg bg-[#f5ecd2] py-2.5 font-bold text-[#143d2b] disabled:opacity-50">{busy ? "Uploading…" : "Submit receipt"}</button>
+          </div>
         </form>
       )}
 

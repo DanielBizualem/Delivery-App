@@ -39,11 +39,12 @@ export default function SendPage() {
   }
 
   return (
-    <form className="mx-auto max-w-md" onSubmit={(e) => {
-      e.preventDefault();
-      if (stage < 2) return setStage(stage + 1);
-      placeOrder();
-    }}>
+    <form className="mx-auto max-w-md lg:mt-8 lg:max-w-xl lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-10 lg:shadow-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (stage < 2) return setStage(stage + 1);
+        placeOrder();
+      }}>
       <p className="text-slate-500">Step {stage + 1} of 3</p>
       <div className="my-2 flex gap-1.5">
         {STAGES.map((s, i) => <span key={s.title} className={`h-1.5 flex-1 rounded-full ${i <= stage ? "bg-[#143d2b]" : "bg-slate-200"}`} />)}
@@ -62,12 +63,12 @@ export default function SendPage() {
         ))}
       </div>
       {stage === 2 && (
-        <p className="mt-4 rounded-xl bg-white p-4 text-slate-600">From <b>{data.from}</b> to <b>{data.drop}</b> for <b>{data.to}</b>. You’ll see the price before you pay.</p>
+        <p className="mt-4 rounded-xl bg-white p-4 text-slate-600 lg:bg-slate-50">From <b>{data.from}</b> to <b>{data.drop}</b> for <b>{data.to}</b>. You’ll see the price before you pay.</p>
       )}
       {error && <p role="alert" className="mt-4 text-red-600">{error}</p>}
       <div className="mt-6 flex gap-2">
         {stage > 0 && <button type="button" onClick={() => setStage(stage - 1)} className="h-11 cursor-pointer rounded-xl border border-slate-300 px-5 font-bold">Back</button>}
-        <button disabled={busy} className="h-11 flex-1 disabled:opacity-60 cursor-pointer rounded-xl bg-[#143d2b] font-bold text-[#f5ecd2]">{stage < 2 ? "Continue" : busy ? "Placing order…" : "Place order"}</button>
+        <button disabled={busy} className="h-11 flex-1 cursor-pointer rounded-xl bg-[#143d2b] font-bold text-[#f5ecd2] disabled:opacity-60">{stage < 2 ? "Continue" : busy ? "Placing order…" : "Place order"}</button>
       </div>
     </form>
   );
