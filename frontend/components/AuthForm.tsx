@@ -140,6 +140,7 @@ function Showcase() {
 type FieldProps = {
   name: string;
   label: string;
+  placeholder?: string;
   type?: string;
   auto: string;
   value?: string;
@@ -149,6 +150,7 @@ type FieldProps = {
 function Field({
   name,
   label,
+  placeholder,
   type = "text",
   auto,
   value,
@@ -163,13 +165,21 @@ function Field({
         <input
           id={name}
           name={name}
+          placeholder={placeholder}
           required
           autoComplete={auto}
           value={value}
           type={secret && show ? "text" : type}
           minLength={auto === "new-password" ? 8 : undefined}
           onChange={onChange && ((e) => onChange(e.target.value))}
+          {...(type === "tel" && {
+            inputMode: "numeric" as const,
+            pattern: "[0-9]{10}",
+            maxLength: 10,
+            title: "Enter a 10-digit phone number",
+          })}
         />
+        
         {secret && (
           <button
             type="button"
@@ -226,6 +236,8 @@ export default function AuthForm({
     }
     if (signup && password !== confirm)
       return setError("Passwords don’t match.");
+    if (signup && !/^\d{10}$/.test(String(new FormData(e.currentTarget).get("phoneNumber"))))
+      return setError("Phone number must be exactly 10 digits.");
 
     const body = Object.fromEntries(new FormData(e.currentTarget));
     delete body.confirmPassword;
@@ -276,12 +288,13 @@ export default function AuthForm({
       <main className="main">
         <form key={mode} onSubmit={handleSubmit}>
           <h1>{title}</h1>
-          {signup && <Field name="fullname" label="Full name" auto="name" />}
-          <Field name="email" label="Email" type="email" auto="email" />
+          {signup && <Field name="fullname" label="Full name" auto="name" placeholder="Abebe Temesgen" />}
+          <Field name="email" label="Email" type="email" auto="email" placeholder="you@gmail.com" />
           {signup && (
             <Field
               name="phoneNumber"
               label="Phone number"
+              placeholder="09XXXXXXXX"
               type="tel"
               auto="tel"
             />
@@ -291,6 +304,7 @@ export default function AuthForm({
               <Field
                 name="password"
                 label="Password"
+                placeholder="Enter your password"
                 type="password"
                 auto="current-password"
               />
@@ -305,6 +319,7 @@ export default function AuthForm({
                 <Field
                   name="password"
                   label="Password"
+                  placeholder="At least 8 characters"
                   type="password"
                   auto="new-password"
                   value={password}
@@ -335,6 +350,7 @@ export default function AuthForm({
                 <Field
                   name="confirmPassword"
                   label="Confirm password"
+                  placeholder="Re-enter your password"
                   type="password"
                   auto="new-password"
                   value={confirm}

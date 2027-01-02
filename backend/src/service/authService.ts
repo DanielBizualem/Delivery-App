@@ -65,6 +65,10 @@ export async function registerUser(
     phoneNumber: string,
     password: string,
 ) {
+    if (!/^\d{10}$/.test(String(phoneNumber))) {   // use your request body variable
+        throw new AppError(400, "Phone number must be exactly 10 digits");
+    }
+
     if (!fullname?.trim() || !email?.trim() || !phoneNumber?.trim() || !password) {
         throw new AppError(400, "All fields are required!");
     }

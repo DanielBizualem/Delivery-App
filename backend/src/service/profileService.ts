@@ -19,7 +19,7 @@ export async function getProfile(userId: string) {
 
 const changesSchema = z.object({
     email: z.string().trim().toLowerCase().email(),
-    phoneNumber: z.string().trim().min(9).max(20),
+    phoneNumber: z.string().trim().regex(/^\d{10}$/),
     currentPassword: z.string().min(1),
     newPassword: z.string().min(8).max(72).or(z.literal("")),
 });
@@ -27,6 +27,9 @@ const changesSchema = z.object({
 export async function updateProfile(userId: string, sessionId: string, body: unknown) {
     const parsed = changesSchema.safeParse(body);
     if (!parsed.success) throw new AppError(400, "Check your details (new password needs 8+ characters)");
+    if (!parsed.success) {
+        throw new AppError(400, "Check your details (phone needs 10 digits, new password 8+ characters)");
+    }
     const { email, phoneNumber, currentPassword, newPassword } = parsed.data;
 
     const user = await getUser(userId);
